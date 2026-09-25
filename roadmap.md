@@ -5,4 +5,4 @@
 - [x] Add expandable stories, mentor replies, topic filters, and relatable actions.
 - [x] Build and validate the anonymous create-post modal.
 - [x] Verify the central experience in mobile and desktop previews.
-- [ ] Rename the app to D-Void and remove placeholder feed responses.
+- [x] Rename the app to D-Void and remove placeholder feed responses.

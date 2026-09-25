@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
-  BarChart3,
   BookOpenCheck,
   Check,
   HeartHandshake,
@@ -20,12 +19,12 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Quietly — A calmer student support feed" },
+      { title: "D-Void — A calmer student support feed" },
       {
         name: "description",
         content: "A finite, anonymous support feed for students to share, relate, and hear from verified mentors.",
       },
-      { property: "og:title", content: "Quietly — Student support without the scroll" },
+      { property: "og:title", content: "D-Void — Student support without the scroll" },
       {
         property: "og:description",
         content: "A calm anonymous space for student support, reflection, and practical mentor guidance.",
@@ -81,7 +80,7 @@ function Index() {
             <div className="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground">
               <MessageCircleHeart className="size-4" aria-hidden="true" />
             </div>
-            <span className="font-display text-lg font-bold text-foreground">quietly</span>
+            <span className="font-display text-lg font-bold text-foreground">D-Void</span>
           </div>
           <div className="flex items-center gap-2 rounded-full bg-safety px-3 py-1.5 text-xs font-semibold text-safety-foreground">
             <span className="size-1.5 rounded-full bg-mentor" aria-hidden="true" />
@@ -162,18 +161,10 @@ function Index() {
         <aside className="hidden md:block" aria-label="Today at a glance">
           <div className="sticky top-28 space-y-7 border-l border-border pl-7">
             <div>
-              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                <BarChart3 className="size-4 text-primary" aria-hidden="true" />
-                Today’s pulse
-              </div>
-              <div className="mt-4 space-y-3">
-                {[{ label: "Keeping going", value: "44%", width: "w-[44%]" }, { label: "Feeling anxious", value: "35%", width: "w-[35%]" }, { label: "Taking it slow", value: "21%", width: "w-[21%]" }].map((item) => (
-                  <div key={item.label}>
-                    <div className="flex justify-between text-xs text-muted-foreground"><span>{item.label}</span><span>{item.value}</span></div>
-                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted"><div className={cn("h-full rounded-full bg-primary", item.width)} /></div>
-                  </div>
-                ))}
-              </div>
+              <p className="text-sm font-semibold text-foreground">Today’s circle</p>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                {posts.length === 0 ? "No thoughts have been shared yet." : `${posts.length} anonymous ${posts.length === 1 ? "thought" : "thoughts"} shared today.`}
+              </p>
             </div>
             <p className="text-xs leading-5 text-muted-foreground">The circle refreshes tomorrow. Nothing here is ranked or recommended.</p>
             <Button type="button" onClick={() => setComposerOpen(true)} className="w-full shadow-none"><Plus />Share a thought</Button>
