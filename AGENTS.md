@@ -12,3 +12,4 @@
 ## Project decisions
 
 - Keep feed content behind typed local data modules until backend APIs are connected, so UI work stays decoupled from persistence.
+- Keep mood check-ins behind a typed local data module until persistence is connected, so the monthly overview never invents user history.

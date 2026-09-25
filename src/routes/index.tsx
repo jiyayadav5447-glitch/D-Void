@@ -1,15 +1,8 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  BookOpenCheck,
-  Check,
-  HeartHandshake,
-  Home,
-  MessageCircleHeart,
-  Plus,
-  UsersRound,
-} from "lucide-react";
+import { BookOpenCheck, Check, MessageCircleHeart, Plus } from "lucide-react";
 
+import { AppBottomNav } from "@/components/app-bottom-nav";
 import { CreatePostDialog } from "@/components/feed/create-post-dialog";
 import { FeedPostCard } from "@/components/feed/feed-post-card";
 import { INITIAL_POSTS, POST_TAGS, type FeedPost, type PostTag } from "@/components/feed/feed-data";
@@ -181,25 +174,7 @@ function Index() {
         <Plus /> Share a thought
       </Button>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card md:hidden" aria-label="Main navigation">
-        <div className="mx-auto grid h-20 max-w-md grid-cols-3 px-4 pb-[env(safe-area-inset-bottom)]">
-          {[{ label: "Vibe", icon: Home }, { label: "Feed", icon: HeartHandshake }, { label: "Sprint", icon: UsersRound }].map(({ label, icon: Icon }) => {
-            const active = label === "Feed";
-            return (
-              <Button
-                key={label}
-                type="button"
-                variant="ghost"
-                onClick={() => !active && setNotice(`${label} is coming in the next build.`)}
-                className={cn("h-full flex-col gap-1 rounded-none text-xs shadow-none", active ? "text-primary" : "text-muted-foreground")}
-                aria-current={active ? "page" : undefined}
-              >
-                <Icon className="size-5" />{label}
-              </Button>
-            );
-          })}
-        </div>
-      </nav>
+      <AppBottomNav active="circle" onSprintClick={() => setNotice("Sprint is coming in the next build.")} />
 
       <CreatePostDialog open={composerOpen} onOpenChange={setComposerOpen} onSubmit={addPost} />
     </div>
