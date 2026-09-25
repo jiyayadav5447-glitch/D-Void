@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { BadgeCheck, ChevronDown, HeartHandshake } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -8,12 +7,19 @@ import type { FeedPost } from "./feed-data";
 
 type FeedPostCardProps = {
   post: FeedPost;
+  expanded: boolean;
+  related: boolean;
+  onToggleExpanded: () => void;
+  onToggleRelated: () => void;
 };
 
-export function FeedPostCard({ post }: FeedPostCardProps) {
-  const [expanded, setExpanded] = useState(false);
-  const [related, setRelated] = useState(false);
-
+export function FeedPostCard({
+  post,
+  expanded,
+  related,
+  onToggleExpanded,
+  onToggleRelated,
+}: FeedPostCardProps) {
   return (
     <article className="border-b border-border py-6 first:pt-2">
       <div className="flex items-start gap-3">
@@ -55,7 +61,7 @@ export function FeedPostCard({ post }: FeedPostCardProps) {
           variant="ghost"
           size="sm"
           aria-pressed={related}
-          onClick={() => setRelated((value) => !value)}
+          onClick={onToggleRelated}
           className={cn("-ml-3 gap-2 text-muted-foreground shadow-none hover:text-foreground", related && "text-primary")}
         >
           <HeartHandshake className={cn("size-4", related && "fill-current")} />
@@ -68,7 +74,7 @@ export function FeedPostCard({ post }: FeedPostCardProps) {
             variant="ghost"
             size="sm"
             aria-expanded={expanded}
-            onClick={() => setExpanded((value) => !value)}
+            onClick={onToggleExpanded}
             className="-mr-3 gap-1.5 text-primary shadow-none"
           >
             {expanded ? "Show less" : "Read more"}

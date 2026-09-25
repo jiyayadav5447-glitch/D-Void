@@ -42,6 +42,8 @@ function Index() {
   const [composerOpen, setComposerOpen] = useState(false);
   const [posts, setPosts] = useState(INITIAL_POSTS);
   const [notice, setNotice] = useState<string | null>(null);
+  const [expandedPosts, setExpandedPosts] = useState<Set<number>>(() => new Set());
+  const [relatedPosts, setRelatedPosts] = useState<Set<number>>(() => new Set());
 
   const visiblePosts = useMemo(
     () => (activeTag === "All" ? posts : posts.filter((post) => post.tag === activeTag)),
@@ -60,6 +62,15 @@ function Index() {
     setPosts((current) => [newPost, ...current].slice(0, 10));
     setActiveTag("All");
     setNotice("Your thought is now in today’s circle.");
+  }
+
+  function togglePost(setter: typeof setExpandedPosts, postId: number) {
+    setter((current) => {
+      const next = new Set(current);
+      if (next.has(postId)) next.delete(postId);
+      else next.add(postId);
+      return next;
+    });
   }
 
   return (
@@ -120,7 +131,16 @@ function Index() {
           </div>
 
           <div className="mt-5 border-t border-border">
-            {visiblePosts.map((post) => <FeedPostCard key={post.id} post={post} />)}
+            {visiblePosts.map((post) => (
+              <FeedPostCard
+                key={post.id}
+                post={post}
+                expanded={expandedPosts.has(post.id)}
+                related={relatedPosts.has(post.id)}
+                onToggleExpanded={() => togglePost(setExpandedPosts, post.id)}
+                onToggleRelated={() => togglePost(setRelatedPosts, post.id)}
+              />
+            ))}
           </div>
 
           {visiblePosts.length === 0 ? (
