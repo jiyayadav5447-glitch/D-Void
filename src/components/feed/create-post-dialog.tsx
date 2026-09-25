@@ -32,7 +32,7 @@ export function CreatePostDialog({ open, onOpenChange, onSubmit }: CreatePostDia
   const [message, setMessage] = useState("");
   const [tag, setTag] = useState<PostTag | "">("");
   const trimmedMessage = message.trim();
-  const canSubmit = trimmedMessage.length > 0 && tag !== "";
+  const canSubmit = trimmedMessage.length >= 10 && tag !== "";
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -71,6 +71,9 @@ export function CreatePostDialog({ open, onOpenChange, onSubmit }: CreatePostDia
               className="min-h-36 resize-none rounded-lg border-border bg-card px-4 py-3 text-base shadow-none focus-visible:ring-2 md:text-base"
               autoFocus
             />
+            {message.length > 0 && trimmedMessage.length < 10 ? (
+              <p className="text-xs text-muted-foreground">Write at least 10 characters so others can understand.</p>
+            ) : null}
           </div>
 
           <div className="space-y-2">
