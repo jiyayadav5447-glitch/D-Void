@@ -4,7 +4,6 @@
 - Rename all visible app and page metadata from Quietly to D-Void.
 - Start the feed with no sample posts, so only genuinely submitted responses appear during the current session.
 - Keep the existing clear empty state when no responses exist.
-- Present the experience as a focused mobile-width app, including on wider screens.
 - Move the “Share a thought” control into the top header and remove the floating and desktop versions.
 
 ## Technical details
