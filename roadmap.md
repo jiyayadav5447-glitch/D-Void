@@ -4,4 +4,4 @@
 - [x] Build a finite anonymous student support feed.
 - [x] Add expandable stories, mentor replies, topic filters, and relatable actions.
 - [x] Build and validate the anonymous create-post modal.
-- [ ] Verify the central experience in mobile and desktop previews.
+- [x] Verify the central experience in mobile and desktop previews.
