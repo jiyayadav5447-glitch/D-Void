@@ -1,0 +1,7 @@
+# Roadmap
+
+- [x] Establish the calm global visual system and mobile navigation.
+- [x] Build a finite anonymous student support feed.
+- [x] Add expandable stories, mentor replies, topic filters, and relatable actions.
+- [x] Build and validate the anonymous create-post modal.
+- [ ] Verify the central experience in mobile and desktop previews.

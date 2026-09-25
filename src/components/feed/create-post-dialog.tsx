@@ -36,7 +36,7 @@ export function CreatePostDialog({ open, onOpenChange, onSubmit }: CreatePostDia
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canSubmit || tag === "") return;
+    if (!canSubmit) return;
 
     onSubmit(trimmedMessage, tag);
     setMessage("");
