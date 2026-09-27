@@ -7,4 +7,6 @@
 - [x] Verify the central experience in mobile and desktop previews.
 - [x] Rename the app to D-Void and remove placeholder feed responses.
 - [x] Replace the bottom Feed tab with a Mood overview destination.
-- [ ] Build and verify the monthly mood summary page.
+- [x] Build and verify the monthly mood summary page.
+- [x] Build and verify the 24-Hour Accountability Sprint tab (partner matching, temporary chat, shared goal checklist).
+- [ ] Connect real backend APIs (feed persistence, mood check-ins, sprint matching/chat).
