@@ -71,7 +71,7 @@ function SprintPage() {
             </div>
             <span className="font-display text-lg font-bold text-foreground">D-Void</span>
           </div>
-          <span className="text-xs font-semibold text-muted-foreground">Ends in {SPRINT_DURATION_HOURS}h</span>
+          <ProfileChip />
         </div>
       </header>
 

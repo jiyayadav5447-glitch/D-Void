@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as MentorsRouteImport } from './routes/mentors'
 import { Route as MoodRouteImport } from './routes/mood'
 import { Route as SprintRouteImport } from './routes/sprint'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MentorsRoute = MentorsRouteImport.update({
+  id: '/mentors',
+  path: '/mentors',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MoodRoute = MoodRouteImport.update({
@@ -31,30 +37,34 @@ const SprintRoute = SprintRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/mentors': typeof MentorsRoute
   '/mood': typeof MoodRoute
   '/sprint': typeof SprintRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/mentors': typeof MentorsRoute
   '/mood': typeof MoodRoute
   '/sprint': typeof SprintRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/mentors': typeof MentorsRoute
   '/mood': typeof MoodRoute
   '/sprint': typeof SprintRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/mood' | '/sprint'
+  fullPaths: '/' | '/mentors' | '/mood' | '/sprint'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/mood' | '/sprint'
-  id: '__root__' | '/' | '/mood' | '/sprint'
+  to: '/' | '/mentors' | '/mood' | '/sprint'
+  id: '__root__' | '/' | '/mentors' | '/mood' | '/sprint'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  MentorsRoute: typeof MentorsRoute
   MoodRoute: typeof MoodRoute
   SprintRoute: typeof SprintRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mentors': {
+      id: '/mentors'
+      path: '/mentors'
+      fullPath: '/mentors'
+      preLoaderRoute: typeof MentorsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mood': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  MentorsRoute: MentorsRoute,
   MoodRoute: MoodRoute,
   SprintRoute: SprintRoute,
 }

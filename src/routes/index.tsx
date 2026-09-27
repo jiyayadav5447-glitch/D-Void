@@ -6,6 +6,7 @@ import { AppBottomNav } from "@/components/app-bottom-nav";
 import { CreatePostDialog } from "@/components/feed/create-post-dialog";
 import { FeedPostCard } from "@/components/feed/feed-post-card";
 import { INITIAL_POSTS, POST_TAGS, type FeedPost, type PostTag } from "@/components/feed/feed-data";
+import { ProfileChip } from "@/components/profile-chip";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -75,9 +76,12 @@ function Index() {
             </div>
             <span className="font-display text-lg font-bold text-foreground">D-Void</span>
           </div>
-          <div className="flex items-center gap-2 rounded-full bg-safety px-3 py-1.5 text-xs font-semibold text-safety-foreground">
-            <span className="size-1.5 rounded-full bg-mentor" aria-hidden="true" />
-            Safe space
+          <div className="flex items-center gap-2">
+            <div className="hidden items-center gap-2 rounded-full bg-safety px-3 py-1.5 text-xs font-semibold text-safety-foreground sm:flex">
+              <span className="size-1.5 rounded-full bg-mentor" aria-hidden="true" />
+              Safe space
+            </div>
+            <ProfileChip />
           </div>
         </div>
       </header>
