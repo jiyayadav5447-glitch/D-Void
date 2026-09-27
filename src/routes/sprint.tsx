@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Check, ListChecks, MessageCircleHeart, Send, Timer, UsersRound } from "lucide-react";
 
 import { AppBottomNav } from "@/components/app-bottom-nav";
