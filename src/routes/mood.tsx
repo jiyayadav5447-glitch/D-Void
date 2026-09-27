@@ -4,6 +4,7 @@ import { ArrowLeft, CalendarDays, MessageCircleHeart, TrendingUp } from "lucide-
 
 import { AppBottomNav } from "@/components/app-bottom-nav";
 import { MONTHLY_MOOD_ENTRIES, MOOD_OPTIONS, SEPTEMBER_2026 } from "@/components/mood/mood-data";
+import { ProfileChip } from "@/components/profile-chip";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -47,7 +48,7 @@ function MoodPage() {
             </div>
             <span className="truncate font-display text-lg font-bold text-foreground">D-Void</span>
           </div>
-          <span className="text-xs font-semibold text-muted-foreground">Private to you</span>
+          <ProfileChip />
         </div>
       </header>
 
