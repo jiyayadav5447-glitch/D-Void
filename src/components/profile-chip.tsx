@@ -22,7 +22,7 @@ type Role = "fighter" | "survivor";
 export function getDailyAlias(date = new Date()): string {
   const start = Date.UTC(date.getUTCFullYear(), 0, 0);
   const dayOfYear = Math.floor((date.getTime() - start) / 86_400_000);
-  return DAILY_NAMES[dayOfYear % DAILY_NAMES.length];
+  return DAILY_NAMES[dayOfYear % DAILY_NAMES.length] ?? "Quiet Comet";
 }
 
 type ProfileChipProps = {
