@@ -12,6 +12,7 @@ import {
   type SprintMessage,
   type SprintPartner,
 } from "@/components/sprint/sprint-data";
+import { ProfileChip } from "@/components/profile-chip";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
