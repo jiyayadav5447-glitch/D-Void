@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MoodRouteImport } from './routes/mood'
+import { Route as SprintRouteImport } from './routes/sprint'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const MoodRoute = MoodRouteImport.update({
   path: '/mood',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SprintRoute = SprintRouteImport.update({
+  id: '/sprint',
+  path: '/sprint',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/mood': typeof MoodRoute
+  '/sprint': typeof SprintRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/mood': typeof MoodRoute
+  '/sprint': typeof SprintRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/mood': typeof MoodRoute
+  '/sprint': typeof SprintRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/mood'
+  fullPaths: '/' | '/mood' | '/sprint'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/mood'
-  id: '__root__' | '/' | '/mood'
+  to: '/' | '/mood' | '/sprint'
+  id: '__root__' | '/' | '/mood' | '/sprint'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MoodRoute: typeof MoodRoute
+  SprintRoute: typeof SprintRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MoodRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sprint': {
+      id: '/sprint'
+      path: '/sprint'
+      fullPath: '/sprint'
+      preLoaderRoute: typeof SprintRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MoodRoute: MoodRoute,
+  SprintRoute: SprintRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
