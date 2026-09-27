@@ -174,7 +174,7 @@ function Index() {
         <Plus /> Share a thought
       </Button>
 
-      <AppBottomNav active="circle" onSprintClick={() => setNotice("Sprint is coming in the next build.")} />
+      <AppBottomNav active="circle" />
 
       <CreatePostDialog open={composerOpen} onOpenChange={setComposerOpen} onSubmit={addPost} />
     </div>

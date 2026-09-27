@@ -122,7 +122,7 @@ function MoodPage() {
         </section>
       </main>
 
-      <AppBottomNav active="mood" onSprintClick={() => setNotice("Sprint is coming in the next build.")} />
+      <AppBottomNav active="mood" />
     </div>
   );
 }

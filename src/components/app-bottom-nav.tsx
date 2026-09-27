@@ -5,16 +5,16 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 type AppBottomNavProps = {
-  active: "circle" | "mood";
-  onSprintClick: () => void;
+  active: "circle" | "mood" | "sprint";
 };
 
 const linkItems = [
   { label: "Circle", icon: Home, to: "/" as const, value: "circle" as const },
   { label: "Mood", icon: CalendarHeart, to: "/mood" as const, value: "mood" as const },
+  { label: "Sprint", icon: UsersRound, to: "/sprint" as const, value: "sprint" as const },
 ];
 
-export function AppBottomNav({ active, onSprintClick }: AppBottomNavProps) {
+export function AppBottomNav({ active }: AppBottomNavProps) {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card md:hidden" aria-label="Main navigation">
       <div className="mx-auto grid h-20 max-w-md grid-cols-3 px-4 pb-[env(safe-area-inset-bottom)]">
@@ -31,10 +31,6 @@ export function AppBottomNav({ active, onSprintClick }: AppBottomNavProps) {
             </Link>
           </Button>
         ))}
-        <Button type="button" variant="ghost" onClick={onSprintClick} className="h-full flex-col gap-1 rounded-none text-xs text-muted-foreground shadow-none">
-          <UsersRound className="size-5" />
-          Sprint
-        </Button>
       </div>
     </nav>
   );
