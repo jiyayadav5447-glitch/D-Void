@@ -45,7 +45,7 @@ export async function fetchMyApplication(): Promise<MentorApplication | null> {
     .select("id, status, created_at")
     .maybeSingle();
   if (error) throw error;
-  return data;
+  return data ? { ...data, status: data.status as MentorApplication["status"] } : null;
 }
 
 // Submit an application to become a mentor. It stays invisible to fighters
