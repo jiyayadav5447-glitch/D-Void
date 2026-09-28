@@ -8,6 +8,13 @@
       "when": 1790576197511,
       "tag": "0000_create_profiles_table",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1790576303888,
+      "tag": "0001_mentor_applications_and_survivor_visibility",
+      "breakpoints": true
     }
   ]
 }

@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      mentor_applications: {
+        Row: {
+          created_at: string
+          focus: string
+          id: string
+          reviewed_at: string | null
+          status: string
+          story: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          focus: string
+          id?: string
+          reviewed_at?: string | null
+          status?: string
+          story: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          focus?: string
+          id?: string
+          reviewed_at?: string | null
+          status?: string
+          story?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           badge: string
