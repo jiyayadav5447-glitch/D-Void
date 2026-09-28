@@ -74,6 +74,14 @@ function MentorsPage() {
               Every mentor here once fought the same battle you're fighting now. Pick one and start a private, free conversation.
             </p>
 
+            {MENTORS.length === 0 ? (
+              <div className="mt-8 rounded-xl border border-dashed border-border bg-card px-5 py-10 text-center">
+                <p className="text-sm font-semibold text-foreground">No survivors online right now.</p>
+                <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-muted-foreground">
+                  Every mentor here is a real, verified survivor — never a fake profile. Check back soon, or share a thought in the Circle meanwhile.
+                </p>
+              </div>
+            ) : null}
             <ul className="mt-8 space-y-3">
               {MENTORS.map((mentor) => (
                 <li key={mentor.id}>

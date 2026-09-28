@@ -16,32 +16,9 @@ export type MentorMessage = {
   text: string;
 };
 
-// Mentors are survivors — students who made it through the same pressure.
-export const MENTORS: Mentor[] = [
-  {
-    id: 1,
-    alias: "Asha",
-    badge: "Survivor",
-    story: "Failed two mock seasons, then cleared her exam on the third attempt.",
-    focus: "Exam anxiety & comebacks",
-    online: true,
-  },
-  {
-    id: 2,
-    alias: "Kabir",
-    badge: "Survivor",
-    story: "Studied through burnout and now mentors first-generation aspirants.",
-    focus: "Burnout & routines",
-    online: true,
-  },
-  {
-    id: 3,
-    alias: "Meera",
-    badge: "Survivor",
-    story: "Balanced a job and prep for two years before making it.",
-    focus: "Time pressure & self-doubt",
-    online: false,
-  },
-];
+// Mentors are real, verified survivors — students who made it through the same
+// pressure. This list stays empty until the backend is connected; we never show
+// fake people. Online status will come from real presence data.
+export const MENTORS: Mentor[] = [];
 
 export const INITIAL_MENTOR_MESSAGES: MentorMessage[] = [];
