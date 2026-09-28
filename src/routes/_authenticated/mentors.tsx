@@ -8,7 +8,7 @@ import { ProfileChip } from "@/components/profile-chip";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/mentors")({
+export const Route = createFileRoute("/_authenticated/mentors")({
   head: () => ({
     meta: [
       { title: "Talk to a survivor — D-Void" },
