@@ -1,13 +1,14 @@
-// Typed local data for the mentor section.
-// Replace with real mentor/chat API calls when the backend is connected.
+// Mentor data backed by Lovable Cloud. Only real, reviewed survivors appear
+// here — profiles whose badge was set to "survivor" after an application was
+// approved. Never seed fake people into this list.
+
+import { supabase } from "@/integrations/supabase/client";
 
 export type Mentor = {
-  id: number;
+  id: string;
   alias: string;
-  badge: "Survivor";
-  story: string;
-  focus: string;
-  online: boolean;
+  story: string | null;
+  focus: string | null;
 };
 
 export type MentorMessage = {
@@ -16,9 +17,48 @@ export type MentorMessage = {
   text: string;
 };
 
-// Mentors are real, verified survivors — students who made it through the same
-// pressure. This list stays empty until the backend is connected; we never show
-// fake people. Online status will come from real presence data.
-export const MENTORS: Mentor[] = [];
+export type MentorApplication = {
+  id: string;
+  status: "pending" | "approved" | "rejected";
+  created_at: string;
+};
 
-export const INITIAL_MENTOR_MESSAGES: MentorMessage[] = [];
+// Verified survivors visible to every signed-in fighter.
+export async function fetchMentors(): Promise<Mentor[]> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, display_name")
+    .eq("badge", "survivor");
+  if (error) throw error;
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    alias: row.display_name ?? "Verified Survivor",
+    story: null,
+    focus: null,
+  }));
+}
+
+// The current user's own mentor application, if they have one.
+export async function fetchMyApplication(): Promise<MentorApplication | null> {
+  const { data, error } = await supabase
+    .from("mentor_applications")
+    .select("id, status, created_at")
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+// Submit an application to become a mentor. It stays invisible to fighters
+// until a reviewer approves it.
+export async function submitMentorApplication(story: string, focus: string): Promise<void> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("You need to be signed in to apply.");
+  const { error } = await supabase.from("mentor_applications").insert({
+    user_id: user.id,
+    story,
+    focus,
+  });
+  if (error) throw error;
+}

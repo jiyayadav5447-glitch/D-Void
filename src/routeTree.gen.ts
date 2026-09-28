@@ -9,104 +9,153 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as MentorsRouteImport } from './routes/mentors'
-import { Route as MoodRouteImport } from './routes/mood'
-import { Route as SprintRouteImport } from './routes/sprint'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedMentorsRouteImport } from './routes/_authenticated/mentors'
+import { Route as AuthenticatedMoodRouteImport } from './routes/_authenticated/mood'
+import { Route as AuthenticatedSprintRouteImport } from './routes/_authenticated/sprint'
 
-const IndexRoute = IndexRouteImport.update({
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const MentorsRoute = MentorsRouteImport.update({
+const AuthenticatedMentorsRoute = AuthenticatedMentorsRouteImport.update({
   id: '/mentors',
   path: '/mentors',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const MoodRoute = MoodRouteImport.update({
+const AuthenticatedMoodRoute = AuthenticatedMoodRouteImport.update({
   id: '/mood',
   path: '/mood',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const SprintRoute = SprintRouteImport.update({
+const AuthenticatedSprintRoute = AuthenticatedSprintRouteImport.update({
   id: '/sprint',
   path: '/sprint',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/mentors': typeof MentorsRoute
-  '/mood': typeof MoodRoute
-  '/sprint': typeof SprintRoute
+  '/': typeof AuthenticatedIndexRoute
+  '/auth': typeof AuthRoute
+  '/mentors': typeof AuthenticatedMentorsRoute
+  '/mood': typeof AuthenticatedMoodRoute
+  '/sprint': typeof AuthenticatedSprintRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/mentors': typeof MentorsRoute
-  '/mood': typeof MoodRoute
-  '/sprint': typeof SprintRoute
+  '/auth': typeof AuthRoute
+  '/mentors': typeof AuthenticatedMentorsRoute
+  '/mood': typeof AuthenticatedMoodRoute
+  '/sprint': typeof AuthenticatedSprintRoute
+  '/': typeof AuthenticatedIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/mentors': typeof MentorsRoute
-  '/mood': typeof MoodRoute
-  '/sprint': typeof SprintRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/mentors': typeof AuthenticatedMentorsRoute
+  '/_authenticated/mood': typeof AuthenticatedMoodRoute
+  '/_authenticated/sprint': typeof AuthenticatedSprintRoute
+  '/_authenticated/': typeof AuthenticatedIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/mentors' | '/mood' | '/sprint'
+  fullPaths: '/' | '/auth' | '/mentors' | '/mood' | '/sprint'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/mentors' | '/mood' | '/sprint'
-  id: '__root__' | '/' | '/mentors' | '/mood' | '/sprint'
+  to: '/auth' | '/mentors' | '/mood' | '/sprint' | '/'
+  id:
+    | '__root__'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/mentors'
+    | '/_authenticated/mood'
+    | '/_authenticated/sprint'
+    | '/_authenticated/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  MentorsRoute: typeof MentorsRoute
-  MoodRoute: typeof MoodRoute
-  SprintRoute: typeof SprintRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/': {
+      id: '/_authenticated/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/mentors': {
-      id: '/mentors'
+    '/_authenticated/mentors': {
+      id: '/_authenticated/mentors'
       path: '/mentors'
       fullPath: '/mentors'
-      preLoaderRoute: typeof MentorsRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedMentorsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/mood': {
-      id: '/mood'
+    '/_authenticated/mood': {
+      id: '/_authenticated/mood'
       path: '/mood'
       fullPath: '/mood'
-      preLoaderRoute: typeof MoodRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedMoodRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/sprint': {
-      id: '/sprint'
+    '/_authenticated/sprint': {
+      id: '/_authenticated/sprint'
       path: '/sprint'
       fullPath: '/sprint'
-      preLoaderRoute: typeof SprintRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedSprintRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedMentorsRoute: typeof AuthenticatedMentorsRoute
+  AuthenticatedMoodRoute: typeof AuthenticatedMoodRoute
+  AuthenticatedSprintRoute: typeof AuthenticatedSprintRoute
+  AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedMentorsRoute: AuthenticatedMentorsRoute,
+  AuthenticatedMoodRoute: AuthenticatedMoodRoute,
+  AuthenticatedSprintRoute: AuthenticatedSprintRoute,
+  AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  MentorsRoute: MentorsRoute,
-  MoodRoute: MoodRoute,
-  SprintRoute: SprintRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

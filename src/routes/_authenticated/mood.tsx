@@ -8,7 +8,7 @@ import { ProfileChip } from "@/components/profile-chip";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/mood")({
+export const Route = createFileRoute("/_authenticated/mood")({
   head: () => ({
     meta: [
       { title: "Monthly mood — D-Void" },

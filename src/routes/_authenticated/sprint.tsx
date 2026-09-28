@@ -16,7 +16,7 @@ import { ProfileChip } from "@/components/profile-chip";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/sprint")({
+export const Route = createFileRoute("/_authenticated/sprint")({
   head: () => ({
     meta: [
       { title: "Accountability sprint — D-Void" },
