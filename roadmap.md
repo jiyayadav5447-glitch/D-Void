@@ -9,4 +9,6 @@
 - [x] Replace the bottom Feed tab with a Mood overview destination.
 - [x] Build and verify the monthly mood summary page.
 - [x] Build and verify the 24-Hour Accountability Sprint tab (partner matching, temporary chat, shared goal checklist).
+- [ ] Add first-launch login (email/password + Google) with profiles and protected routes.
+- [ ] Add mentor application + verification flow so only reviewed survivors appear to fighters.
 - [ ] Connect real backend APIs (feed persistence, mood check-ins, sprint matching/chat).
