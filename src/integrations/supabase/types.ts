@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
@@ -44,6 +44,71 @@ export type Database = {
         }
         Relationships: []
       }
+      mentor_conversations: {
+        Row: {
+          created_at: string
+          fighter_id: string
+          id: string
+          last_message_at: string
+          mentor_id: string
+          points_awarded: number
+          review_status: string
+          reviewed_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          fighter_id: string
+          id?: string
+          last_message_at?: string
+          mentor_id: string
+          points_awarded?: number
+          review_status?: string
+          reviewed_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          fighter_id?: string
+          id?: string
+          last_message_at?: string
+          mentor_id?: string
+          points_awarded?: number
+          review_status?: string
+          reviewed_at?: string | null
+        }
+        Relationships: []
+      }
+      mentor_messages: {
+        Row: {
+          body: string
+          conversation_id: string
+          created_at: string
+          id: string
+          sender_id: string
+        }
+        Insert: {
+          body: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          sender_id: string
+        }
+        Update: {
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mentor_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "mentor_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           badge: string
@@ -73,7 +138,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_conversation_participant: {
+        Args: { _conv: string; _user: string }
+        Returns: boolean
+      }
+      is_survivor: { Args: { _user: string }; Returns: boolean }
+      mentor_stats: {
+        Args: { _mentor: string }
+        Returns: {
+          people_helped: number
+          points: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

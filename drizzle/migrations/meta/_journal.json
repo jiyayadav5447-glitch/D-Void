@@ -15,6 +15,13 @@
       "when": 1790576303888,
       "tag": "0001_mentor_applications_and_survivor_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791207565812,
+      "tag": "0002_mentor_conversations_and_points",
+      "breakpoints": true
     }
   ]
 }

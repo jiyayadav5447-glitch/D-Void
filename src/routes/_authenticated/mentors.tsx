@@ -13,11 +13,18 @@ import {
 
 import { AppBottomNav } from "@/components/app-bottom-nav";
 import {
+  fetchMentorInbox,
   fetchMentors,
+  fetchMessages,
   fetchMyApplication,
+  fetchMyBadge,
+  fetchMyStats,
+  getCurrentUserId,
+  openConversation,
+  sendMessage,
   submitMentorApplication,
   type Mentor,
-  type MentorMessage,
+  type MentorConversation,
 } from "@/components/mentors/mentors-data";
 import { ProfileChip } from "@/components/profile-chip";
 import { Button } from "@/components/ui/button";
@@ -41,40 +48,42 @@ export const Route = createFileRoute("/_authenticated/mentors")({
 });
 
 type View = "list" | "chat" | "apply";
+type ActiveChat = { conversation: MentorConversation; title: string; isMentor: boolean };
 
 function MentorsPage() {
   const queryClient = useQueryClient();
   const [view, setView] = useState<View>("list");
-  const [activeMentor, setActiveMentor] = useState<Mentor | null>(null);
-  const [messages, setMessages] = useState<MentorMessage[]>([]);
-  const [draft, setDraft] = useState("");
+  const [activeChat, setActiveChat] = useState<ActiveChat | null>(null);
+  const [openError, setOpenError] = useState<string | null>(null);
 
   // Real, verified survivors only — never fake profiles.
   const mentorsQuery = useQuery({ queryKey: ["mentors"], queryFn: fetchMentors });
   const applicationQuery = useQuery({ queryKey: ["my-mentor-application"], queryFn: fetchMyApplication });
+  const badgeQuery = useQuery({ queryKey: ["my-badge"], queryFn: fetchMyBadge });
+  const meQuery = useQuery({ queryKey: ["me-id"], queryFn: getCurrentUserId });
+  const isSurvivor = badgeQuery.data === "survivor";
+  const inboxQuery = useQuery({
+    queryKey: ["mentor-inbox"],
+    queryFn: fetchMentorInbox,
+    enabled: isSurvivor,
+    refetchInterval: 15000,
+  });
+  const statsQuery = useQuery({ queryKey: ["my-mentor-stats"], queryFn: fetchMyStats, enabled: isSurvivor });
 
-  function openChat(mentor: Mentor) {
-    setActiveMentor(mentor);
-    setMessages([
-      {
-        id: 1,
-        from: "mentor",
-        text: `Hi, I'm ${mentor.alias}. I've been where you are — ask me anything. This chat is free and just between us.`,
-      },
-    ]);
-    setDraft("");
-    setView("chat");
+  async function startChat(mentor: Mentor) {
+    setOpenError(null);
+    try {
+      const conversation = await openConversation(mentor.id);
+      setActiveChat({ conversation, title: mentor.alias, isMentor: false });
+      setView("chat");
+    } catch (err) {
+      setOpenError(err instanceof Error ? err.message : "Couldn't open this conversation.");
+    }
   }
 
-  function sendMessage() {
-    const text = draft.trim();
-    if (!text) return;
-    setMessages((current) => [...current, { id: Date.now(), from: "you", text }]);
-    setDraft("");
-  }
-
-  const mentors = mentorsQuery.data ?? [];
+  const mentors = (mentorsQuery.data ?? []).filter((m) => m.id !== meQuery.data);
   const application = applicationQuery.data ?? null;
+  const inbox = inboxQuery.data ?? [];
 
   return (
     <div className="min-h-screen bg-background pb-28 md:pb-10">
@@ -110,15 +119,75 @@ function MentorsPage() {
               Talk to a survivor.
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">
-              Every mentor here once fought the same battle you're fighting now — and every one is reviewed before
-              they appear here. Pick one and start a private, free conversation.
+              Every mentor here once fought the same battle — and every one is reviewed first. They don't need to be
+              online: leave a message asking for help or advice, and they'll reply when they can.
             </p>
+
+            {isSurvivor ? (
+              <div className="mt-8 rounded-xl border border-border bg-card p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="text-sm font-semibold text-foreground">Your mentoring</h2>
+                  <span className="flex items-center gap-1 rounded-full bg-safety px-2 py-0.5 text-[10px] font-semibold text-safety-foreground">
+                    <ShieldCheck className="size-3" aria-hidden="true" />
+                    Survivor
+                  </span>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <div className="rounded-lg bg-muted px-3 py-3">
+                    <p className="text-xs text-muted-foreground">Fighters helped</p>
+                    <p className="mt-1 font-display text-2xl font-bold text-foreground">
+                      {statsQuery.data?.peopleHelped ?? 0}
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-muted px-3 py-3">
+                    <p className="text-xs text-muted-foreground">Points earned</p>
+                    <p className="mt-1 font-display text-2xl font-bold text-foreground">{statsQuery.data?.points ?? 0}</p>
+                  </div>
+                </div>
+                <p className="mt-3 text-xs leading-5 text-muted-foreground">
+                  Our team reviews your chats and awards points based on how well you mentored. Points can be
+                  redeemed for rewards later.
+                </p>
+                <h3 className="mt-5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Inbox</h3>
+                {inbox.length === 0 ? (
+                  <p className="mt-2 text-sm text-muted-foreground">No messages yet. Fighters will reach out here.</p>
+                ) : (
+                  <ul className="mt-2 space-y-2">
+                    {inbox.map((conversation, index) => (
+                      <li key={conversation.id}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveChat({ conversation, title: `Fighter ${inbox.length - index}`, isMentor: true });
+                            setView("chat");
+                          }}
+                          className="flex w-full items-center justify-between rounded-lg border border-border px-4 py-3 text-left"
+                        >
+                          <span className="text-sm font-medium text-foreground">Fighter {inbox.length - index}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {conversation.reviewStatus === "reviewed"
+                              ? `+${conversation.pointsAwarded} pts`
+                              : "Awaiting review"}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : null}
+
+            {openError ? (
+              <p role="alert" className="mt-6 rounded-lg bg-muted px-3 py-2 text-sm text-foreground">
+                {openError}
+              </p>
+            ) : null}
 
             {mentorsQuery.isLoading ? (
               <p className="mt-8 text-sm text-muted-foreground">Looking for survivors…</p>
             ) : mentors.length === 0 ? (
               <div className="mt-8 rounded-xl border border-dashed border-border bg-card px-5 py-10 text-center">
-                <p className="text-sm font-semibold text-foreground">No survivors online right now.</p>
+                <p className="text-sm font-semibold text-foreground">No verified survivors yet.</p>
                 <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-muted-foreground">
                   Every mentor here is a real, verified survivor — never a fake profile. Check back soon, or share a
                   thought in the Circle meanwhile.
@@ -126,13 +195,9 @@ function MentorsPage() {
               </div>
             ) : (
               <ul className="mt-8 space-y-3">
-                {mentors.map((mentor) => (
+                {mentors.map((mentor: Mentor) => (
                   <li key={mentor.id}>
-                    <button
-                      type="button"
-                      onClick={() => openChat(mentor)}
-                      className="flex w-full items-center gap-4 rounded-xl border border-border bg-card px-5 py-4 text-left"
-                    >
+                    <div className="flex w-full items-center gap-4 rounded-xl border border-border bg-card px-5 py-4">
                       <div
                         className="grid size-11 shrink-0 place-items-center rounded-full bg-avatar text-sm font-bold text-avatar-foreground"
                         aria-hidden="true"
@@ -140,66 +205,68 @@ function MentorsPage() {
                         {mentor.alias.charAt(0)}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <p className="text-sm font-semibold text-foreground">{mentor.alias}</p>
                           <span className="flex items-center gap-1 rounded-full bg-safety px-2 py-0.5 text-[10px] font-semibold text-safety-foreground">
                             <ShieldCheck className="size-3" aria-hidden="true" />
                             Verified survivor
                           </span>
                         </div>
-                        {mentor.story ? (
-                          <p className="mt-0.5 truncate text-xs text-muted-foreground">{mentor.story}</p>
-                        ) : null}
-                        {mentor.focus ? (
-                          <p className="mt-0.5 text-xs font-medium text-primary">{mentor.focus}</p>
-                        ) : null}
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          Helped {mentor.peopleHelped} {mentor.peopleHelped === 1 ? "fighter" : "fighters"} ·{" "}
+                          {mentor.points} pts
+                        </p>
                       </div>
-                    </button>
+                      <Button type="button" size="sm" onClick={() => startChat(mentor)}>
+                        Message
+                      </Button>
+                    </div>
                   </li>
                 ))}
               </ul>
             )}
 
-            {/* Become a mentor — reviewed before appearing to fighters */}
-            <div className="mt-10 rounded-xl border border-border bg-card p-5">
-              <div className="flex items-start gap-3">
-                <div className="grid size-10 shrink-0 place-items-center rounded-full bg-safety text-safety-foreground">
-                  <ShieldQuestion className="size-5" aria-hidden="true" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h2 className="text-sm font-semibold text-foreground">Made it through? Become a mentor.</h2>
-                  <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                    Share your story and help a fighter who's standing where you once stood. Every application is
-                    reviewed by our team before you appear to students — no exceptions.
-                  </p>
-                  {application ? (
-                    <p className="mt-3 flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-xs font-medium text-foreground">
-                      {application.status === "pending" ? (
-                        <>
-                          <Clock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                          Your application is under review. We'll let you know soon.
-                        </>
-                      ) : application.status === "approved" ? (
-                        <>
-                          <ShieldCheck className="size-3.5 shrink-0 text-mentor" aria-hidden="true" />
-                          You're a verified survivor. Fighters can now find you here.
-                        </>
-                      ) : (
-                        <>Your application wasn't approved this time. You're always welcome in the Circle.</>
-                      )}
+            {!isSurvivor ? (
+              <div className="mt-10 rounded-xl border border-border bg-card p-5">
+                <div className="flex items-start gap-3">
+                  <div className="grid size-10 shrink-0 place-items-center rounded-full bg-safety text-safety-foreground">
+                    <ShieldQuestion className="size-5" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-sm font-semibold text-foreground">Made it through? Become a mentor.</h2>
+                    <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                      Help fighters who stand where you once stood, and earn points for every person you help. Every
+                      application is reviewed by our team first.
                     </p>
-                  ) : (
-                    <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => setView("apply")}>
-                      Apply to be a mentor
-                    </Button>
-                  )}
+                    {application ? (
+                      <p className="mt-3 flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-xs font-medium text-foreground">
+                        {application.status === "pending" ? (
+                          <>
+                            <Clock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                            Your application is under review. We'll let you know soon.
+                          </>
+                        ) : application.status === "approved" ? (
+                          <>
+                            <ShieldCheck className="size-3.5 shrink-0 text-mentor" aria-hidden="true" />
+                            You're a verified survivor.
+                          </>
+                        ) : (
+                          <>Your application wasn't approved this time. You're always welcome in the Circle.</>
+                        )}
+                      </p>
+                    ) : (
+                      <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => setView("apply")}>
+                        Apply to be a mentor
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
+            ) : null}
 
             <p className="mt-6 flex items-center gap-2 text-xs leading-5 text-muted-foreground">
               <HeartHandshake className="size-4 shrink-0" aria-hidden="true" />
-              Conversations are free, anonymous, and never shown to other students.
+              Conversations are free and anonymous. Our team may review chats only to keep them safe and award points.
             </p>
           </section>
         ) : view === "apply" ? (
@@ -209,68 +276,111 @@ function MentorsPage() {
               setView("list");
             }}
           />
-        ) : activeMentor ? (
-          <section aria-labelledby="chat-title">
-            <div className="flex items-center gap-3">
-              <div className="grid size-11 place-items-center rounded-full bg-avatar text-sm font-bold text-avatar-foreground" aria-hidden="true">
-                {activeMentor.alias.charAt(0)}
-              </div>
-              <div>
-                <h1 id="chat-title" className="font-display text-xl font-bold text-foreground">
-                  {activeMentor.alias}
-                </h1>
-                <p className="flex items-center gap-1 text-xs font-semibold text-mentor">
-                  <ShieldCheck className="size-3" aria-hidden="true" />
-                  Verified survivor{activeMentor.focus ? ` · ${activeMentor.focus}` : ""}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6 space-y-3 rounded-xl border border-border bg-card p-4">
-              {messages.map((message) => (
-                <div key={message.id} className={cn("flex", message.from === "you" ? "justify-end" : "justify-start")}>
-                  <div
-                    className={cn(
-                      "max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-6",
-                      message.from === "you" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
-                    )}
-                  >
-                    {message.text}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <form
-              className="mt-3 flex gap-2"
-              onSubmit={(event) => {
-                event.preventDefault();
-                sendMessage();
-              }}
-            >
-              <input
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                placeholder={`Message ${activeMentor.alias}…`}
-                aria-label={`Message ${activeMentor.alias}`}
-                className="h-11 min-w-0 flex-1 rounded-full border border-border bg-card px-4 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
-              />
-              <Button
-                type="submit"
-                size="icon"
-                disabled={!draft.trim()}
-                aria-label="Send message"
-                className="size-11 shrink-0 rounded-full shadow-none"
-              >
-                <Send className="size-4" />
-              </Button>
-            </form>
-          </section>
+        ) : activeChat && meQuery.data ? (
+          <MentorChat chat={activeChat} meId={meQuery.data} />
         ) : null}
       </main>
 
       <AppBottomNav active="mentors" />
     </div>
+  );
+}
+
+// Asynchronous chat: messages persist, the other side replies whenever they can.
+function MentorChat({ chat, meId }: { chat: ActiveChat; meId: string }) {
+  const queryClient = useQueryClient();
+  const [draft, setDraft] = useState("");
+  const key = ["mentor-messages", chat.conversation.id];
+  const messagesQuery = useQuery({
+    queryKey: key,
+    queryFn: () => fetchMessages(chat.conversation.id),
+    refetchInterval: 8000,
+  });
+  const sendMutation = useMutation({
+    mutationFn: (text: string) => sendMessage(chat.conversation.id, text),
+    onSuccess: () => {
+      setDraft("");
+      queryClient.invalidateQueries({ queryKey: key });
+    },
+  });
+  const messages = messagesQuery.data ?? [];
+
+  return (
+    <section aria-labelledby="chat-title">
+      <div className="flex items-center gap-3">
+        <div
+          className="grid size-11 place-items-center rounded-full bg-avatar text-sm font-bold text-avatar-foreground"
+          aria-hidden="true"
+        >
+          {chat.title.charAt(0)}
+        </div>
+        <div>
+          <h1 id="chat-title" className="font-display text-xl font-bold text-foreground">
+            {chat.title}
+          </h1>
+          <p className="text-xs text-muted-foreground">
+            {chat.isMentor ? "Reply when you can — every helpful answer counts." : "They'll reply when they can."}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-6 space-y-3 rounded-xl border border-border bg-card p-4">
+        {messages.length === 0 ? (
+          <p className="py-6 text-center text-sm text-muted-foreground">
+            {chat.isMentor ? "No messages yet." : "Say what's on your mind — ask for help or a suggestion."}
+          </p>
+        ) : (
+          messages.map((message) => {
+            const mine = message.senderId === meId;
+            return (
+              <div key={message.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
+                <div
+                  className={cn(
+                    "max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-6",
+                    mine ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
+                  )}
+                >
+                  {message.text}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {sendMutation.isError ? (
+        <p role="alert" className="mt-2 text-xs text-muted-foreground">
+          Message couldn't be sent. Please try again.
+        </p>
+      ) : null}
+
+      <form
+        className="mt-3 flex gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const text = draft.trim();
+          if (text) sendMutation.mutate(text);
+        }}
+      >
+        <input
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          maxLength={2000}
+          placeholder={`Message ${chat.title}…`}
+          aria-label={`Message ${chat.title}`}
+          className="h-11 min-w-0 flex-1 rounded-full border border-border bg-card px-4 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
+        />
+        <Button
+          type="submit"
+          size="icon"
+          disabled={!draft.trim() || sendMutation.isPending}
+          aria-label="Send message"
+          className="size-11 shrink-0 rounded-full shadow-none"
+        >
+          <Send className="size-4" />
+        </Button>
+      </form>
+    </section>
   );
 }
 
