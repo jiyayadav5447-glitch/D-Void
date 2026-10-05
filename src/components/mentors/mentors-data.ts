@@ -82,7 +82,8 @@ export async function fetchMyBadge(): Promise<"fighter" | "survivor"> {
   return data?.badge === "survivor" ? "survivor" : "fighter";
 }
 
-function mapConversation(row: Record<string, unknown>): MentorConversation {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function mapConversation(row: any): MentorConversation {
   return {
     id: row.id as string,
     fighterId: row.fighter_id as string,
@@ -132,7 +133,8 @@ export async function fetchMessages(conversationId: string): Promise<MentorMessa
     .eq("conversation_id", conversationId)
     .order("created_at", { ascending: true });
   if (error) throw error;
-  return (data ?? []).map((m: Record<string, string>) => ({
+  return (data ?? []).map(// eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (m: any) => ({
     id: m.id,
     senderId: m.sender_id,
     text: m.body,
