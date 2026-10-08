@@ -14,6 +14,111 @@ export type Database = {
   }
   public: {
     Tables: {
+      batch_members: {
+        Row: {
+          batch_id: string
+          joined_at: string
+          user_id: string
+        }
+        Insert: {
+          batch_id: string
+          joined_at?: string
+          user_id: string
+        }
+        Update: {
+          batch_id?: string
+          joined_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "batch_members_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      batches: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          institute_id: string
+          name: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          institute_id: string
+          name: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          institute_id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "batches_institute_id_fkey"
+            columns: ["institute_id"]
+            isOneToOne: false
+            referencedRelation: "institutes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      institute_admins: {
+        Row: {
+          created_at: string
+          institute_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          institute_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          institute_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "institute_admins_institute_id_fkey"
+            columns: ["institute_id"]
+            isOneToOne: false
+            referencedRelation: "institutes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      institutes: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       mentor_applications: {
         Row: {
           created_at: string
@@ -109,6 +214,77 @@ export type Database = {
           },
         ]
       }
+      message_flags: {
+        Row: {
+          category: string
+          conversation_id: string
+          created_at: string
+          id: string
+          mentor_id: string
+          message_id: string
+          reason: string
+          resolved_at: string | null
+          severity: string
+          status: string
+        }
+        Insert: {
+          category: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          mentor_id: string
+          message_id: string
+          reason: string
+          resolved_at?: string | null
+          severity?: string
+          status?: string
+        }
+        Update: {
+          category?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          mentor_id?: string
+          message_id?: string
+          reason?: string
+          resolved_at?: string | null
+          severity?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_flags_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: true
+            referencedRelation: "mentor_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mood_checkins: {
+        Row: {
+          created_at: string
+          day: string
+          id: string
+          mood: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          day?: string
+          id?: string
+          mood: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          id?: string
+          mood?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           badge: string
@@ -138,17 +314,61 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      batch_pulse: {
+        Args: { _batch: string; _days?: number }
+        Returns: {
+          checkins: number
+          members: number
+          mood: string
+          students: number
+        }[]
+      }
+      can_review_conversation: {
+        Args: { _conv: string; _user: string }
+        Returns: boolean
+      }
+      create_batch: {
+        Args: { _institute: string; _name: string }
+        Returns: string
+      }
+      create_institute: { Args: { _name: string }; Returns: string }
+      is_admin_of_user: {
+        Args: { _admin: string; _target: string }
+        Returns: boolean
+      }
       is_conversation_participant: {
         Args: { _conv: string; _user: string }
         Returns: boolean
       }
+      is_institute_admin: {
+        Args: { _inst: string; _user: string }
+        Returns: boolean
+      }
       is_survivor: { Args: { _user: string }; Returns: boolean }
+      join_batch: {
+        Args: { _code: string }
+        Returns: {
+          batch_name: string
+          institute_name: string
+        }[]
+      }
       mentor_stats: {
         Args: { _mentor: string }
         Returns: {
           people_helped: number
           points: number
         }[]
+      }
+      my_batch: {
+        Args: never
+        Returns: {
+          batch_name: string
+          institute_name: string
+        }[]
+      }
+      review_mentor_application: {
+        Args: { _app: string; _approve: boolean }
+        Returns: undefined
       }
     }
     Enums: {
