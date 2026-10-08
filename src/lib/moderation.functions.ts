@@ -77,7 +77,7 @@ export const scanMentorMessage = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!conv || conv.mentor_id !== context.userId) return { flagged: false }; // only mentor replies are scanned
 
-    const apiKey = process.env.LOVABLE_API_KEY;
+    const apiKey = process.env['LOVABLE_API_KEY'];
     if (!apiKey) return { flagged: false, error: "AI review is not configured" };
     try {
       const v = await classify(msg.body, apiKey);

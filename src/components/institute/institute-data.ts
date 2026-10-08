@@ -16,7 +16,7 @@ export type Flag = {
   status: string;
   created_at: string;
   message_id: string;
-  body?: string;
+  body?: string | undefined;
 };
 
 function fail(error: { message: string } | null) {
