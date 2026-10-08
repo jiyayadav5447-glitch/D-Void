@@ -63,7 +63,7 @@ function SprintPage() {
   const doneCount = goals.filter((goal) => goal.done).length;
 
   return (
-    <div className="min-h-screen bg-background pb-28 md:pb-10">
+    <div className="min-h-screen pb-28 md:pb-10">
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5 md:px-8">
           <div className="flex items-center gap-2.5">
