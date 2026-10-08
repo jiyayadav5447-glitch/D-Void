@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedInstituteRouteImport } from './routes/_authenticated/institute'
 import { Route as AuthenticatedMentorsRouteImport } from './routes/_authenticated/mentors'
 import { Route as AuthenticatedMoodRouteImport } from './routes/_authenticated/mood'
 import { Route as AuthenticatedSprintRouteImport } from './routes/_authenticated/sprint'
@@ -28,6 +29,11 @@ const AuthRoute = AuthRouteImport.update({
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedInstituteRoute = AuthenticatedInstituteRouteImport.update({
+  id: '/institute',
+  path: '/institute',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedMentorsRoute = AuthenticatedMentorsRouteImport.update({
@@ -49,12 +55,14 @@ const AuthenticatedSprintRoute = AuthenticatedSprintRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/auth': typeof AuthRoute
+  '/institute': typeof AuthenticatedInstituteRoute
   '/mentors': typeof AuthenticatedMentorsRoute
   '/mood': typeof AuthenticatedMoodRoute
   '/sprint': typeof AuthenticatedSprintRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
+  '/institute': typeof AuthenticatedInstituteRoute
   '/mentors': typeof AuthenticatedMentorsRoute
   '/mood': typeof AuthenticatedMoodRoute
   '/sprint': typeof AuthenticatedSprintRoute
@@ -64,6 +72,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/institute': typeof AuthenticatedInstituteRoute
   '/_authenticated/mentors': typeof AuthenticatedMentorsRoute
   '/_authenticated/mood': typeof AuthenticatedMoodRoute
   '/_authenticated/sprint': typeof AuthenticatedSprintRoute
@@ -71,13 +80,14 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/mentors' | '/mood' | '/sprint'
+  fullPaths: '/' | '/auth' | '/institute' | '/mentors' | '/mood' | '/sprint'
   fileRoutesByTo: FileRoutesByTo
-  to: '/auth' | '/mentors' | '/mood' | '/sprint' | '/'
+  to: '/auth' | '/institute' | '/mentors' | '/mood' | '/sprint' | '/'
   id:
     | '__root__'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/institute'
     | '/_authenticated/mentors'
     | '/_authenticated/mood'
     | '/_authenticated/sprint'
@@ -112,6 +122,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/institute': {
+      id: '/_authenticated/institute'
+      path: '/institute'
+      fullPath: '/institute'
+      preLoaderRoute: typeof AuthenticatedInstituteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/mentors': {
       id: '/_authenticated/mentors'
       path: '/mentors'
@@ -137,6 +154,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedInstituteRoute: typeof AuthenticatedInstituteRoute
   AuthenticatedMentorsRoute: typeof AuthenticatedMentorsRoute
   AuthenticatedMoodRoute: typeof AuthenticatedMoodRoute
   AuthenticatedSprintRoute: typeof AuthenticatedSprintRoute
@@ -144,6 +162,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedInstituteRoute: AuthenticatedInstituteRoute,
   AuthenticatedMentorsRoute: AuthenticatedMentorsRoute,
   AuthenticatedMoodRoute: AuthenticatedMoodRoute,
   AuthenticatedSprintRoute: AuthenticatedSprintRoute,
