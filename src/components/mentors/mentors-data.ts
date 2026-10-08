@@ -7,6 +7,7 @@
 // points are awarded only after the team reviews the conversation quality.
 
 import { supabase } from "@/integrations/supabase/client";
+import { scanMentorMessage } from "@/lib/moderation.functions";
 
 // Conversation tables are newer than the generated types; use an untyped handle.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -144,10 +145,14 @@ export async function fetchMessages(conversationId: string): Promise<MentorMessa
 
 export async function sendMessage(conversationId: string, text: string): Promise<void> {
   const me = await getCurrentUserId();
-  const { error } = await db
+  const { data, error } = await db
     .from("mentor_messages")
-    .insert({ conversation_id: conversationId, sender_id: me, body: text });
+    .insert({ conversation_id: conversationId, sender_id: me, body: text })
+    .select("id")
+    .single();
   if (error) throw error;
+  // AI safety review runs in the background; only mentor replies are checked.
+  if (data?.id) scanMentorMessage({ data: { messageId: data.id } }).catch(() => undefined);
 }
 
 // The current user's own mentor application, if they have one.

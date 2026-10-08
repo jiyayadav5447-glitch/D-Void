@@ -12,3 +12,6 @@
 - [ ] Add first-launch login (email/password + Google) with profiles and protected routes.
 - [ ] Add mentor application + verification flow so only reviewed survivors appear to fighters.
 - [ ] Connect real backend APIs (feed persistence, mood check-ins, sprint matching/chat).
+- [ ] Batch code system + institute review (pulse, mentor approvals, AI abuse flags).
+- [ ] Soft, faded starry-night background (reference image) across the app.
+- [ ] Study time + syllabus completion tracker at the bottom of Mood.

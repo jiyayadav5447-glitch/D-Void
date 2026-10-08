@@ -86,8 +86,8 @@ function MentorsPage() {
   const inbox = inboxQuery.data ?? [];
 
   return (
-    <div className="min-h-screen bg-background pb-28 md:pb-10">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
+    <div className="min-h-screen pb-28 md:pb-10">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between gap-3 px-5 md:px-8">
           <div className="flex min-w-0 items-center gap-2.5">
             {view !== "list" ? (

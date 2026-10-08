@@ -36,8 +36,8 @@ function MoodPage() {
   })).sort((a, b) => b.count - a.count)[0];
 
   return (
-    <div className="min-h-screen bg-background pb-28 md:pb-10">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
+    <div className="min-h-screen pb-28 md:pb-10">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur">
         <div className="mx-auto grid h-16 max-w-5xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 md:px-8">
           <div className="flex min-w-0 items-center gap-2.5">
             <Button asChild variant="ghost" size="icon" className="-ml-2 shrink-0 rounded-full text-muted-foreground md:hidden">

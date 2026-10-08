@@ -67,8 +67,8 @@ function Index() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-28 md:pb-10">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
+    <div className="min-h-screen pb-28 md:pb-10">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5 md:px-8">
           <div className="flex items-center gap-2.5">
             <div className="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground">
