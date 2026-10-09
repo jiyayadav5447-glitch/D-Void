@@ -36,6 +36,13 @@
       "when": 1791459024075,
       "tag": "0004_study_tracker",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1791547504930,
+      "tag": "0005_playbooks_and_burnout",
+      "breakpoints": true
     }
   ]
 }
