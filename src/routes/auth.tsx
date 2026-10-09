@@ -4,9 +4,27 @@ import { Loader2, MailCheck, ShieldCheck } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
+import { joinBatch } from "@/components/institute/institute-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+
+// Batch code typed at sign-up is remembered until the first successful
+// sign-in (email confirmation may happen in another session).
+const PENDING_BATCH_KEY = "dvoid-pending-batch-code";
+
+async function joinPendingBatch() {
+  const code = window.localStorage.getItem(PENDING_BATCH_KEY);
+  if (!code) return;
+  window.localStorage.removeItem(PENDING_BATCH_KEY);
+  try {
+    await joinBatch(code);
+  } catch {
+    // Invalid/expired code shouldn't block sign-in; the student can join
+    // later from the profile menu.
+    window.localStorage.setItem(PENDING_BATCH_KEY, code);
+  }
+}
 
 // Public sign-in / sign-up screen. Shown on first launch; everything else
 // lives behind the _authenticated gate.
