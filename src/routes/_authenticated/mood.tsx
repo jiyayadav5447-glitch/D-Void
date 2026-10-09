@@ -4,6 +4,7 @@ import { ArrowLeft, CalendarDays, MessageCircleHeart, TrendingUp } from "lucide-
 
 import { AppBottomNav } from "@/components/app-bottom-nav";
 import { MONTHLY_MOOD_ENTRIES, MOOD_OPTIONS, SEPTEMBER_2026 } from "@/components/mood/mood-data";
+import { StudyTracker } from "@/components/mood/study-tracker";
 import { ProfileChip } from "@/components/profile-chip";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -120,6 +121,8 @@ function MoodPage() {
               </div>
             )}
           </div>
+
+          <StudyTracker />
         </section>
       </main>
 
