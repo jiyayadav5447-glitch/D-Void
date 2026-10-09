@@ -4,9 +4,27 @@ import { Loader2, MailCheck, ShieldCheck } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
+import { joinBatch } from "@/components/institute/institute-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+
+// Batch code typed at sign-up is remembered until the first successful
+// sign-in (email confirmation may happen in another session).
+const PENDING_BATCH_KEY = "dvoid-pending-batch-code";
+
+async function joinPendingBatch() {
+  const code = window.localStorage.getItem(PENDING_BATCH_KEY);
+  if (!code) return;
+  window.localStorage.removeItem(PENDING_BATCH_KEY);
+  try {
+    await joinBatch(code);
+  } catch {
+    // Invalid/expired code shouldn't block sign-in; the student can join
+    // later from the profile menu.
+    window.localStorage.setItem(PENDING_BATCH_KEY, code);
+  }
+}
 
 // Public sign-in / sign-up screen. Shown on first launch; everything else
 // lives behind the _authenticated gate.
@@ -29,6 +47,7 @@ function AuthPage() {
   const [mode, setMode] = useState<Mode>("sign-in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [batchCode, setBatchCode] = useState("");
   const [busy, setBusy] = useState<"email" | "google" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [awaitingConfirm, setAwaitingConfirm] = useState(false);
@@ -41,7 +60,9 @@ function AuthPage() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN") navigate({ to: "/", replace: true });
+      if (event === "SIGNED_IN") {
+        void joinPendingBatch().finally(() => navigate({ to: "/", replace: true }));
+      }
     });
     return () => subscription.unsubscribe();
   }, [navigate]);
@@ -56,6 +77,8 @@ function AuthPage() {
         if (signInError) throw signInError;
         // onAuthStateChange navigates us home.
       } else {
+        const code = batchCode.trim();
+        if (code) window.localStorage.setItem(PENDING_BATCH_KEY, code);
         const { data, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
@@ -168,6 +191,25 @@ function AuthPage() {
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </div>
+
+              {mode === "sign-up" ? (
+                <div className="space-y-1.5">
+                  <Label htmlFor="batch-code">
+                    Institute / batch code <span className="font-normal text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Input
+                    id="batch-code"
+                    type="text"
+                    autoComplete="off"
+                    placeholder="e.g. AIMS-NEET-2027"
+                    value={batchCode}
+                    onChange={(e) => setBatchCode(e.target.value)}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Got a code from your coaching? Enter it to join your batch's private space.
+                  </p>
+                </div>
+              ) : null}
 
               {error ? (
                 <p role="alert" className="rounded-lg bg-muted px-3 py-2 text-sm text-foreground">
