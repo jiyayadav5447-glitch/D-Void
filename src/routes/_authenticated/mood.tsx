@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, CalendarDays, MessageCircleHeart, TrendingUp } from "lucide-react";
 
 import { AppBottomNav } from "@/components/app-bottom-nav";
@@ -60,6 +60,12 @@ function MoodPage() {
           <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">
             A simple record of how your days felt, without scores, streaks, or pressure.
           </p>
+
+          <Link to="/reset" className="mt-5 flex items-center justify-between rounded-xl border border-border bg-card/80 px-4 py-3 text-sm">
+            <span><b className="text-foreground">Rough mock test?</b> <span className="text-muted-foreground">Take a 2-minute reset.</span></span>
+            <span className="font-semibold text-primary">Reset →</span>
+          </Link>
+
 
           {notice ? (
             <div className="mt-5 flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground" role="status">

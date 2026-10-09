@@ -285,6 +285,33 @@ export type Database = {
         }
         Relationships: []
       }
+      playbooks: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          phase: string
+          title: string
+        }
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          phase: string
+          title: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          phase?: string
+          title?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           badge: string
@@ -362,6 +389,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      batch_burnout: {
+        Args: { _batch: string; _days?: number }
+        Returns: {
+          day: string
+          hard: number
+          total: number
+        }[]
+      }
       batch_pulse: {
         Args: { _batch: string; _days?: number }
         Returns: {

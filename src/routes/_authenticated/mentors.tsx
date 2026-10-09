@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -114,6 +114,9 @@ function MentorsPage() {
       <main className="mx-auto max-w-3xl px-5 py-8 md:px-8 md:py-12">
         {view === "list" ? (
           <section aria-labelledby="mentors-title">
+            <Link to="/playbooks" className="mb-5 flex items-center justify-between rounded-xl border border-border bg-card/80 px-4 py-3 text-sm font-semibold text-foreground">
+              Read survivor playbooks <span className="text-primary">→</span>
+            </Link>
             <p className="text-sm font-semibold text-primary">Free one-to-one</p>
             <h1 id="mentors-title" className="mt-1 font-display text-3xl font-bold text-foreground">
               Talk to a survivor.

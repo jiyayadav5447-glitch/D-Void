@@ -15,6 +15,8 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedInstituteRouteImport } from './routes/_authenticated/institute'
 import { Route as AuthenticatedMentorsRouteImport } from './routes/_authenticated/mentors'
 import { Route as AuthenticatedMoodRouteImport } from './routes/_authenticated/mood'
+import { Route as AuthenticatedPlaybooksRouteImport } from './routes/_authenticated/playbooks'
+import { Route as AuthenticatedResetRouteImport } from './routes/_authenticated/reset'
 import { Route as AuthenticatedSprintRouteImport } from './routes/_authenticated/sprint'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -46,6 +48,16 @@ const AuthenticatedMoodRoute = AuthenticatedMoodRouteImport.update({
   path: '/mood',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPlaybooksRoute = AuthenticatedPlaybooksRouteImport.update({
+  id: '/playbooks',
+  path: '/playbooks',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedResetRoute = AuthenticatedResetRouteImport.update({
+  id: '/reset',
+  path: '/reset',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedSprintRoute = AuthenticatedSprintRouteImport.update({
   id: '/sprint',
   path: '/sprint',
@@ -58,6 +70,8 @@ export interface FileRoutesByFullPath {
   '/institute': typeof AuthenticatedInstituteRoute
   '/mentors': typeof AuthenticatedMentorsRoute
   '/mood': typeof AuthenticatedMoodRoute
+  '/playbooks': typeof AuthenticatedPlaybooksRoute
+  '/reset': typeof AuthenticatedResetRoute
   '/sprint': typeof AuthenticatedSprintRoute
 }
 export interface FileRoutesByTo {
@@ -65,6 +79,8 @@ export interface FileRoutesByTo {
   '/institute': typeof AuthenticatedInstituteRoute
   '/mentors': typeof AuthenticatedMentorsRoute
   '/mood': typeof AuthenticatedMoodRoute
+  '/playbooks': typeof AuthenticatedPlaybooksRoute
+  '/reset': typeof AuthenticatedResetRoute
   '/sprint': typeof AuthenticatedSprintRoute
   '/': typeof AuthenticatedIndexRoute
 }
@@ -75,14 +91,32 @@ export interface FileRoutesById {
   '/_authenticated/institute': typeof AuthenticatedInstituteRoute
   '/_authenticated/mentors': typeof AuthenticatedMentorsRoute
   '/_authenticated/mood': typeof AuthenticatedMoodRoute
+  '/_authenticated/playbooks': typeof AuthenticatedPlaybooksRoute
+  '/_authenticated/reset': typeof AuthenticatedResetRoute
   '/_authenticated/sprint': typeof AuthenticatedSprintRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/institute' | '/mentors' | '/mood' | '/sprint'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/institute'
+    | '/mentors'
+    | '/mood'
+    | '/playbooks'
+    | '/reset'
+    | '/sprint'
   fileRoutesByTo: FileRoutesByTo
-  to: '/auth' | '/institute' | '/mentors' | '/mood' | '/sprint' | '/'
+  to:
+    | '/auth'
+    | '/institute'
+    | '/mentors'
+    | '/mood'
+    | '/playbooks'
+    | '/reset'
+    | '/sprint'
+    | '/'
   id:
     | '__root__'
     | '/_authenticated'
@@ -90,6 +124,8 @@ export interface FileRouteTypes {
     | '/_authenticated/institute'
     | '/_authenticated/mentors'
     | '/_authenticated/mood'
+    | '/_authenticated/playbooks'
+    | '/_authenticated/reset'
     | '/_authenticated/sprint'
     | '/_authenticated/'
   fileRoutesById: FileRoutesById
@@ -143,6 +179,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMoodRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/playbooks': {
+      id: '/_authenticated/playbooks'
+      path: '/playbooks'
+      fullPath: '/playbooks'
+      preLoaderRoute: typeof AuthenticatedPlaybooksRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reset': {
+      id: '/_authenticated/reset'
+      path: '/reset'
+      fullPath: '/reset'
+      preLoaderRoute: typeof AuthenticatedResetRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/sprint': {
       id: '/_authenticated/sprint'
       path: '/sprint'
@@ -157,6 +207,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedInstituteRoute: typeof AuthenticatedInstituteRoute
   AuthenticatedMentorsRoute: typeof AuthenticatedMentorsRoute
   AuthenticatedMoodRoute: typeof AuthenticatedMoodRoute
+  AuthenticatedPlaybooksRoute: typeof AuthenticatedPlaybooksRoute
+  AuthenticatedResetRoute: typeof AuthenticatedResetRoute
   AuthenticatedSprintRoute: typeof AuthenticatedSprintRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
 }
@@ -165,6 +217,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedInstituteRoute: AuthenticatedInstituteRoute,
   AuthenticatedMentorsRoute: AuthenticatedMentorsRoute,
   AuthenticatedMoodRoute: AuthenticatedMoodRoute,
+  AuthenticatedPlaybooksRoute: AuthenticatedPlaybooksRoute,
+  AuthenticatedResetRoute: AuthenticatedResetRoute,
   AuthenticatedSprintRoute: AuthenticatedSprintRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
 }
