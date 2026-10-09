@@ -192,6 +192,25 @@ function AuthPage() {
                 />
               </div>
 
+              {mode === "sign-up" ? (
+                <div className="space-y-1.5">
+                  <Label htmlFor="batch-code">
+                    Institute / batch code <span className="font-normal text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Input
+                    id="batch-code"
+                    type="text"
+                    autoComplete="off"
+                    placeholder="e.g. AIMS-NEET-2027"
+                    value={batchCode}
+                    onChange={(e) => setBatchCode(e.target.value)}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Got a code from your coaching? Enter it to join your batch's private space.
+                  </p>
+                </div>
+              ) : null}
+
               {error ? (
                 <p role="alert" className="rounded-lg bg-muted px-3 py-2 text-sm text-foreground">
                   {error}
