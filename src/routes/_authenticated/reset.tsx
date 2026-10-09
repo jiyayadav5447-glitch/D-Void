@@ -43,7 +43,7 @@ function ResetPage() {
 
   useEffect(() => {
     if (!running) return;
-    const t = setTimeout(() => setPhase((p) => (p + 1) % PHASES.length), PHASES[phase].secs * 1000);
+    const t = setTimeout(() => setPhase((p) => (p + 1) % PHASES.length), (PHASES[phase] ?? PHASES[0]).secs * 1000);
     return () => clearTimeout(t);
   }, [running, phase]);
 
@@ -53,7 +53,7 @@ function ResetPage() {
     setTimeout(() => { setThought(""); setBurning(false); setBurned(true); }, 1200);
   }
 
-  const current = PHASES[phase];
+  const current = PHASES[phase] ?? PHASES[0];
   return (
     <div className="min-h-screen pb-16">
       <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border bg-background/80 px-5 backdrop-blur">
