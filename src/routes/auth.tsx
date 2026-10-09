@@ -47,6 +47,7 @@ function AuthPage() {
   const [mode, setMode] = useState<Mode>("sign-in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [batchCode, setBatchCode] = useState("");
   const [busy, setBusy] = useState<"email" | "google" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [awaitingConfirm, setAwaitingConfirm] = useState(false);
@@ -59,7 +60,9 @@ function AuthPage() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN") navigate({ to: "/", replace: true });
+      if (event === "SIGNED_IN") {
+        void joinPendingBatch().finally(() => navigate({ to: "/", replace: true }));
+      }
     });
     return () => subscription.unsubscribe();
   }, [navigate]);
@@ -74,6 +77,8 @@ function AuthPage() {
         if (signInError) throw signInError;
         // onAuthStateChange navigates us home.
       } else {
+        const code = batchCode.trim();
+        if (code) window.localStorage.setItem(PENDING_BATCH_KEY, code);
         const { data, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
