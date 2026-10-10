@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Loader2, MailCheck, ShieldCheck } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Building2, HeartHandshake, Loader2, MailCheck, ShieldCheck } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
@@ -35,6 +35,8 @@ export const Route = createFileRoute("/auth")({
       { name: "description", content: "Sign in to D-Void, a calm anonymous support space for students." },
       { property: "og:title", content: "Sign in — D-Void" },
       { property: "og:description", content: "Sign in to D-Void, a calm anonymous support space for students." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,
@@ -72,13 +74,13 @@ function AuthPage() {
     setError(null);
     setBusy("email");
     try {
+      const code = batchCode.trim();
+      if (code) window.localStorage.setItem(PENDING_BATCH_KEY, code);
       if (mode === "sign-in") {
         const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
         if (signInError) throw signInError;
         // onAuthStateChange navigates us home.
       } else {
-        const code = batchCode.trim();
-        if (code) window.localStorage.setItem(PENDING_BATCH_KEY, code);
         const { data, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
@@ -192,7 +194,6 @@ function AuthPage() {
                 />
               </div>
 
-              {mode === "sign-up" ? (
                 <div className="space-y-1.5">
                   <Label htmlFor="batch-code">
                     Institute / batch code <span className="font-normal text-muted-foreground">(optional)</span>
@@ -201,7 +202,8 @@ function AuthPage() {
                     id="batch-code"
                     type="text"
                     autoComplete="off"
-                    placeholder="e.g. AIMS-NEET-2027"
+                    placeholder="Enter your institute / batch code"
+                    maxLength={12}
                     value={batchCode}
                     onChange={(e) => setBatchCode(e.target.value)}
                   />
@@ -209,7 +211,6 @@ function AuthPage() {
                     Got a code from your coaching? Enter it to join your batch's private space.
                   </p>
                 </div>
-              ) : null}
 
               {error ? (
                 <p role="alert" className="rounded-lg bg-muted px-3 py-2 text-sm text-foreground">
@@ -235,6 +236,14 @@ function AuthPage() {
             </Button>
           </div>
         )}
+
+        <section aria-labelledby="dashboard-access" className="mt-6 border-t border-border pt-5">
+          <h2 id="dashboard-access" className="text-sm font-semibold text-foreground">Dashboards</h2>
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <Button asChild variant="outline" className="w-full"><Link to="/mentor-dashboard"><HeartHandshake />Mentor dashboard</Link></Button>
+            <Button asChild variant="outline" className="w-full"><Link to="/admin-dashboard"><Building2 />Institute admin</Link></Button>
+          </div>
+        </section>
 
         {/* Anonymity reassurance */}
         <div className="mt-6 flex items-start gap-2 rounded-xl bg-safety px-4 py-3 text-safety-foreground">
