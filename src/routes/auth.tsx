@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Building2, HeartHandshake, Loader2, MailCheck, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Building2, Eye, EyeOff, HeartHandshake, Loader2, MailCheck, Moon, ShieldCheck } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
@@ -53,6 +53,7 @@ function AuthPage() {
   const [busy, setBusy] = useState<"email" | "google" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [awaitingConfirm, setAwaitingConfirm] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   // Already signed in (or returning from Google) → go straight to the app.
   useEffect(() => {
@@ -113,13 +114,18 @@ function AuthPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
+    <div className="flex min-h-screen flex-col items-center bg-background/70 px-6 py-8 sm:py-12">
       <div className="w-full max-w-sm">
         {/* Brand */}
-        <div className="mb-8 text-center">
-          <p className="font-display text-3xl font-bold tracking-tight text-foreground">D-Void</p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            A calm, anonymous space for students. No likes, no pressure — just people who get it.
+        <div className="mb-7">
+          <div className="mb-7 flex items-center gap-2.5">
+            <div className="grid size-10 place-items-center rounded-lg bg-primary text-primary-foreground"><Moon className="size-5" aria-hidden="true" /></div>
+            <span className="font-display text-xl font-bold text-foreground">D-Void</span>
+            <span className="ml-auto text-xs text-muted-foreground">A little breathing room.</span>
+          </div>
+          <h1 className="font-display text-3xl font-bold text-foreground">{mode === "sign-in" ? "Your space. Your pace." : "You belong here."}</h1>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            {mode === "sign-in" ? "Good days, tough mocks, fresh starts. You don’t have to figure it all out alone." : "A fresh start, with people who understand the journey."}
           </p>
         </div>
 
@@ -133,7 +139,8 @@ function AuthPage() {
               We sent a confirmation link to <span className="font-medium text-foreground">{email}</span>. Open it to
               step into your space.
             </p>
-            <button
+            <Button
+              variant="link"
               type="button"
               onClick={() => {
                 setAwaitingConfirm(false);
@@ -142,14 +149,15 @@ function AuthPage() {
               className="mt-4 text-sm font-medium text-primary hover:underline"
             >
               Back to sign in
-            </button>
+            </Button>
           </div>
         ) : (
-          <div className="rounded-2xl border border-border bg-card p-6 shadow-soft">
+          <div>
             {/* Mode switch */}
-            <div className="mb-6 grid grid-cols-2 gap-1 rounded-full bg-muted p-1" role="tablist">
+            <div className="mb-6 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="tablist" aria-label="Account access">
               {(["sign-in", "sign-up"] as const).map((m) => (
-                <button
+                <Button
+                  variant="ghost"
                   key={m}
                   type="button"
                   role="tab"
@@ -158,12 +166,12 @@ function AuthPage() {
                     setMode(m);
                     setError(null);
                   }}
-                  className={`rounded-full py-1.5 text-sm font-medium transition-colors ${
+                  className={`h-10 rounded-md text-sm font-medium transition-colors ${
                     mode === m ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
                   }`}
                 >
                   {m === "sign-in" ? "Sign in" : "Create account"}
-                </button>
+                </Button>
               ))}
             </div>
 
@@ -172,6 +180,7 @@ function AuthPage() {
                 <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
+                  className="h-11 bg-card shadow-none"
                   type="email"
                   required
                   autoComplete="email"
@@ -182,9 +191,11 @@ function AuthPage() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="password">Password</Label>
+                <div className="relative">
                 <Input
                   id="password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
+                  className="h-11 bg-card pr-12 shadow-none"
                   required
                   minLength={6}
                   autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
@@ -192,14 +203,18 @@ function AuthPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
+                <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1 h-9 w-9 text-muted-foreground" aria-label={showPassword ? "Hide password" : "Show password"} title={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((value) => !value)}>{showPassword ? <EyeOff /> : <Eye />}</Button>
+                </div>
               </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="batch-code">
+                <div className="space-y-2 border-y border-border py-4">
+                  <Label htmlFor="batch-code" className="flex items-center gap-2">
+                    <Building2 className="size-4 text-primary" aria-hidden="true" />
                     Institute / batch code <span className="font-normal text-muted-foreground">(optional)</span>
                   </Label>
                   <Input
                     id="batch-code"
+                    className="h-11 bg-card font-mono shadow-none"
                     type="text"
                     autoComplete="off"
                     placeholder="Enter your institute / batch code"
@@ -208,7 +223,7 @@ function AuthPage() {
                     onChange={(e) => setBatchCode(e.target.value)}
                   />
                   <p className="text-xs text-muted-foreground">
-                    Got a code from your coaching? Enter it to join your batch's private space.
+                    From your coaching institute. No code? You’re welcome anyway.
                   </p>
                 </div>
 
@@ -218,7 +233,7 @@ function AuthPage() {
                 </p>
               ) : null}
 
-              <Button type="submit" className="w-full" disabled={busy !== null}>
+              <Button type="submit" className="h-11 w-full shadow-none" disabled={busy !== null}>
                 {busy === "email" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
                 {mode === "sign-in" ? "Sign in" : "Create account"}
               </Button>
@@ -230,27 +245,26 @@ function AuthPage() {
               <span className="h-px flex-1 bg-border" aria-hidden="true" />
             </div>
 
-            <Button type="button" variant="outline" className="w-full" onClick={handleGoogle} disabled={busy !== null}>
+            <Button type="button" variant="outline" className="h-11 w-full bg-card shadow-none" onClick={handleGoogle} disabled={busy !== null}>
               {busy === "google" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
               Continue with Google
             </Button>
           </div>
         )}
 
-        <section aria-labelledby="dashboard-access" className="mt-6 border-t border-border pt-5">
-          <h2 id="dashboard-access" className="text-sm font-semibold text-foreground">Dashboards</h2>
-          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <Button asChild variant="outline" className="w-full"><Link to="/mentor-dashboard"><HeartHandshake />Mentor dashboard</Link></Button>
-            <Button asChild variant="outline" className="w-full"><Link to="/admin-dashboard"><Building2 />Institute admin</Link></Button>
+        <section aria-labelledby="dashboard-access" className="mt-7 border-t border-border pt-5">
+          <div className="flex items-center justify-between"><h2 id="dashboard-access" className="text-xs font-semibold text-muted-foreground">Here to support students?</h2><span className="text-xs text-muted-foreground">Dashboard previews</span></div>
+          <div className="mt-2 divide-y divide-border">
+            <Button asChild variant="ghost" className="h-auto w-full justify-start whitespace-normal px-0 py-3 hover:bg-transparent"><Link to="/mentor-dashboard"><HeartHandshake className="text-mentor" /><span className="ml-2 flex-1 text-left"><span className="block text-sm">Mentor dashboard</span><span className="mt-1 block text-xs font-normal text-muted-foreground">A survivor today. Someone’s support tomorrow.</span></span><ArrowUpRight className="text-muted-foreground" /></Link></Button>
+            <Button asChild variant="ghost" className="h-auto w-full justify-start whitespace-normal px-0 py-3 hover:bg-transparent"><Link to="/admin-dashboard"><Building2 className="text-primary" /><span className="ml-2 flex-1 text-left"><span className="block text-sm">Institute admin</span><span className="mt-1 block text-xs font-normal text-muted-foreground">Your batches. Their wellbeing.</span></span><ArrowUpRight className="text-muted-foreground" /></Link></Button>
           </div>
         </section>
 
         {/* Anonymity reassurance */}
-        <div className="mt-6 flex items-start gap-2 rounded-xl bg-safety px-4 py-3 text-safety-foreground">
+        <div className="mt-5 flex items-start gap-2 border-t border-border pt-4 text-muted-foreground">
           <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <p className="text-xs leading-relaxed">
-            Your email is only used to sign in. Inside D-Void you're always anonymous — a new name every day, never
-            your real one.
+            Your email stays private. A new name every day — always you, never your real identity.
           </p>
         </div>
       </div>
