@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Show batch code on starting login and add visible mentor/admin dashboard previews without granting account privileges.
+
 - [x] Establish the calm global visual system and mobile navigation.
 - [x] Build a finite anonymous student support feed.
 - [x] Add expandable stories, mentor replies, topic filters, and relatable actions.
