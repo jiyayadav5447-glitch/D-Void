@@ -10,7 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AdminDashboardRouteImport } from './routes/admin-dashboard'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as MentorDashboardRouteImport } from './routes/mentor-dashboard'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedInstituteRouteImport } from './routes/_authenticated/institute'
 import { Route as AuthenticatedMentorsRouteImport } from './routes/_authenticated/mentors'
@@ -23,9 +25,19 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminDashboardRoute = AdminDashboardRouteImport.update({
+  id: '/admin-dashboard',
+  path: '/admin-dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MentorDashboardRoute = MentorDashboardRouteImport.update({
+  id: '/mentor-dashboard',
+  path: '/mentor-dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
@@ -66,7 +78,9 @@ const AuthenticatedSprintRoute = AuthenticatedSprintRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
+  '/admin-dashboard': typeof AdminDashboardRoute
   '/auth': typeof AuthRoute
+  '/mentor-dashboard': typeof MentorDashboardRoute
   '/institute': typeof AuthenticatedInstituteRoute
   '/mentors': typeof AuthenticatedMentorsRoute
   '/mood': typeof AuthenticatedMoodRoute
@@ -75,7 +89,9 @@ export interface FileRoutesByFullPath {
   '/sprint': typeof AuthenticatedSprintRoute
 }
 export interface FileRoutesByTo {
+  '/admin-dashboard': typeof AdminDashboardRoute
   '/auth': typeof AuthRoute
+  '/mentor-dashboard': typeof MentorDashboardRoute
   '/institute': typeof AuthenticatedInstituteRoute
   '/mentors': typeof AuthenticatedMentorsRoute
   '/mood': typeof AuthenticatedMoodRoute
@@ -87,7 +103,9 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/admin-dashboard': typeof AdminDashboardRoute
   '/auth': typeof AuthRoute
+  '/mentor-dashboard': typeof MentorDashboardRoute
   '/_authenticated/institute': typeof AuthenticatedInstituteRoute
   '/_authenticated/mentors': typeof AuthenticatedMentorsRoute
   '/_authenticated/mood': typeof AuthenticatedMoodRoute
@@ -100,7 +118,9 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin-dashboard'
     | '/auth'
+    | '/mentor-dashboard'
     | '/institute'
     | '/mentors'
     | '/mood'
@@ -109,7 +129,9 @@ export interface FileRouteTypes {
     | '/sprint'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/admin-dashboard'
     | '/auth'
+    | '/mentor-dashboard'
     | '/institute'
     | '/mentors'
     | '/mood'
@@ -120,7 +142,9 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_authenticated'
+    | '/admin-dashboard'
     | '/auth'
+    | '/mentor-dashboard'
     | '/_authenticated/institute'
     | '/_authenticated/mentors'
     | '/_authenticated/mood'
@@ -132,7 +156,9 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AdminDashboardRoute: typeof AdminDashboardRoute
   AuthRoute: typeof AuthRoute
+  MentorDashboardRoute: typeof MentorDashboardRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -144,11 +170,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin-dashboard': {
+      id: '/admin-dashboard'
+      path: '/admin-dashboard'
+      fullPath: '/admin-dashboard'
+      preLoaderRoute: typeof AdminDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mentor-dashboard': {
+      id: '/mentor-dashboard'
+      path: '/mentor-dashboard'
+      fullPath: '/mentor-dashboard'
+      preLoaderRoute: typeof MentorDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/': {
@@ -228,7 +268,9 @@ const AuthenticatedRouteRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AdminDashboardRoute: AdminDashboardRoute,
   AuthRoute: AuthRoute,
+  MentorDashboardRoute: MentorDashboardRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
