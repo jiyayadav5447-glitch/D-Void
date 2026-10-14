@@ -43,6 +43,13 @@
       "when": 1791547504930,
       "tag": "0005_playbooks_and_burnout",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1792013293002,
+      "tag": "0006_mood_change_12h",
+      "breakpoints": true
     }
   ]
 }

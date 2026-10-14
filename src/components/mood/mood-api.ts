@@ -31,12 +31,26 @@ export async function fetchMonthMoods(): Promise<MoodEntry[]> {
   return (data ?? []).map((r) => ({ day: Number(r.day.slice(8, 10)), mood: r.mood as MoodValue }));
 }
 
+export const MOOD_COOLDOWN_MS = 12 * 60 * 60 * 1000;
+
+/** Today's check-in plus when it can next be changed (12-hour cooldown, enforced by the backend too). */
+export async function fetchTodayMood(): Promise<{ mood: MoodValue; nextChangeAt: number } | null> {
+  const { data, error } = await supabase
+    .from("mood_checkins")
+    .select("mood, updated_at")
+    .eq("day", currentMonth().today)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  return { mood: data.mood as MoodValue, nextChangeAt: new Date(data.updated_at).getTime() + MOOD_COOLDOWN_MS };
+}
+
 export async function saveTodayMood(mood: MoodValue) {
   const user_id = await uid();
   const { error } = await supabase
     .from("mood_checkins")
     .upsert({ user_id, mood, day: currentMonth().today }, { onConflict: "user_id,day" });
-  if (error) throw error;
+  if (error) throw new Error(error.message.includes("12 hours") ? "You can change your mood once every 12 hours." : error.message);
 }
 
 export type SyllabusItem = { id: string; title: string; done: boolean };
