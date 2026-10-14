@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, CalendarDays, MessageCircleHeart, TrendingUp } from "lucide-react";
 
 import { AppBottomNav } from "@/components/app-bottom-nav";
-import { MONTHLY_MOOD_ENTRIES, MOOD_OPTIONS, SEPTEMBER_2026 } from "@/components/mood/mood-data";
+import { MOOD_OPTIONS, type MoodEntry } from "@/components/mood/mood-data";
+import { currentMonth, fetchMonthMoods } from "@/components/mood/mood-api";
+import { MoodCheckin } from "@/components/mood/mood-checkin";
 import { StudyTracker } from "@/components/mood/study-tracker";
 import { ProfileChip } from "@/components/profile-chip";
 import { Button } from "@/components/ui/button";
@@ -27,6 +29,10 @@ const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 
 function MoodPage() {
   const [notice, setNotice] = useState<string | null>(null);
+  const [MONTHLY_MOOD_ENTRIES, setEntries] = useState<MoodEntry[]>([]);
+  const SEPTEMBER_2026 = currentMonth();
+  const reload = () => { fetchMonthMoods().then(setEntries).catch(() => setEntries([])); };
+  useEffect(reload, []);
   const moodByDay = new Map(MONTHLY_MOOD_ENTRIES.map((entry) => [entry.day, entry.mood]));
   const recordedDays = MONTHLY_MOOD_ENTRIES.length;
   const positiveDays = MONTHLY_MOOD_ENTRIES.filter((entry) => ["happy", "doing-good", "moving-well"].includes(entry.mood)).length;
@@ -61,6 +67,8 @@ function MoodPage() {
             A simple record of how your days felt, without scores, streaks, or pressure.
           </p>
 
+          <MoodCheckin onSaved={reload} />
+
           <Link to="/reset" className="mt-5 flex items-center justify-between rounded-xl border border-border bg-card/80 px-4 py-3 text-sm">
             <span><b className="text-foreground">Rough mock test?</b> <span className="text-muted-foreground">Take a 2-minute reset.</span></span>
             <span className="font-semibold text-primary">Reset →</span>
@@ -91,7 +99,7 @@ function MoodPage() {
                 const mood = moodByDay.get(day);
                 const option = MOOD_OPTIONS.find((item) => item.value === mood);
                 return (
-                  <div key={day} className="flex aspect-square min-w-0 flex-col items-center justify-center gap-1 rounded-md border border-border bg-card text-xs text-foreground" aria-label={option ? `${day} September: ${option.label}` : `${day} September: no mood recorded`}>
+                  <div key={day} className="flex aspect-square min-w-0 flex-col items-center justify-center gap-1 rounded-md border border-border bg-card text-xs text-foreground" aria-label={option ? `${day} ${SEPTEMBER_2026.monthName}: ${option.label}` : `${day} ${SEPTEMBER_2026.monthName}: no mood recorded`}>
                     <span>{day}</span>
                     <span className={cn("size-1.5 rounded-full", option ? option.markerClass : "bg-muted")} aria-hidden="true" />
                   </div>
