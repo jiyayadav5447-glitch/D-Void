@@ -54,17 +54,27 @@ function AuthPage() {
   const [error, setError] = useState<string | null>(null);
   const [awaitingConfirm, setAwaitingConfirm] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  // Support-role intent picked below the form; after sign-in we open that
+  // dashboard, where the register / verification form lives.
+  const [intent, setIntent] = useState<"mentor" | "admin" | null>(null);
 
   // Already signed in (or returning from Google) → go straight to the app.
   useEffect(() => {
+    const goNext = () => {
+      const want = window.localStorage.getItem("dvoid-dashboard-intent");
+      window.localStorage.removeItem("dvoid-dashboard-intent");
+      if (want === "mentor") return navigate({ to: "/mentor-dashboard", replace: true });
+      if (want === "admin") return navigate({ to: "/admin-dashboard", replace: true });
+      return navigate({ to: "/", replace: true });
+    };
     supabase.auth.getUser().then(({ data }) => {
-      if (data.user) navigate({ to: "/", replace: true });
+      if (data.user) void goNext();
     });
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_IN") {
-        void joinPendingBatch().finally(() => navigate({ to: "/", replace: true }));
+        void joinPendingBatch().finally(() => void goNext());
       }
     });
     return () => subscription.unsubscribe();
@@ -253,11 +263,18 @@ function AuthPage() {
         )}
 
         <section aria-labelledby="dashboard-access" className="mt-7 border-t border-border pt-5">
-          <div className="flex items-center justify-between"><h2 id="dashboard-access" className="text-xs font-semibold text-muted-foreground">Here to support students?</h2><span className="text-xs text-muted-foreground">Dashboard previews</span></div>
+          <div className="flex items-center justify-between"><h2 id="dashboard-access" className="text-xs font-semibold text-muted-foreground">Here to support students?</h2></div>
           <div className="mt-2 divide-y divide-border">
-            <Button asChild variant="ghost" className="h-auto w-full justify-start whitespace-normal px-0 py-3 hover:bg-transparent"><Link to="/mentor-dashboard"><HeartHandshake className="text-mentor" /><span className="ml-2 flex-1 text-left"><span className="block text-sm">Mentor dashboard</span><span className="mt-1 block text-xs font-normal text-muted-foreground">A survivor today. Someone’s support tomorrow.</span></span><ArrowUpRight className="text-muted-foreground" /></Link></Button>
-            <Button asChild variant="ghost" className="h-auto w-full justify-start whitespace-normal px-0 py-3 hover:bg-transparent"><Link to="/admin-dashboard"><Building2 className="text-primary" /><span className="ml-2 flex-1 text-left"><span className="block text-sm">Institute admin</span><span className="mt-1 block text-xs font-normal text-muted-foreground">Your batches. Their wellbeing.</span></span><ArrowUpRight className="text-muted-foreground" /></Link></Button>
+            {([
+              { k: "mentor" as const, icon: <HeartHandshake className="text-mentor" />, t: "Request mentor verification", d: "A survivor today. Someone’s support tomorrow." },
+              { k: "admin" as const, icon: <Building2 className="text-primary" />, t: "Register your institute", d: "Your batches. Their wellbeing." },
+            ]).map((o) => (
+              <Button key={o.k} type="button" variant="ghost" aria-pressed={intent === o.k} onClick={() => { const v = intent === o.k ? null : o.k; setIntent(v); if (v) window.localStorage.setItem("dvoid-dashboard-intent", v); else window.localStorage.removeItem("dvoid-dashboard-intent"); }} className={`h-auto w-full justify-start whitespace-normal px-2 py-3 ${intent === o.k ? "bg-muted" : "hover:bg-transparent"}`}>
+                {o.icon}<span className="ml-2 flex-1 text-left"><span className="block text-sm">{o.t}</span><span className="mt-1 block text-xs font-normal text-muted-foreground">{o.d}</span></span><ArrowUpRight className="text-muted-foreground" />
+              </Button>
+            ))}
           </div>
+          {intent ? <p className="mt-2 rounded-lg bg-muted px-3 py-2 text-xs text-foreground">Sign in or create your account above — the {intent === "mentor" ? "mentor verification" : "institute registration"} form opens right after.</p> : null}
         </section>
 
         {/* Anonymity reassurance */}
