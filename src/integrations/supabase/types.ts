@@ -20,6 +20,7 @@ export type Database = {
           joined_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           batch_id: string
           joined_at?: string
@@ -48,6 +49,7 @@ export type Database = {
           institute_id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -78,6 +80,7 @@ export type Database = {
           institute_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           institute_id: string
@@ -105,6 +108,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -129,6 +133,7 @@ export type Database = {
           story: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           focus: string
@@ -160,6 +165,7 @@ export type Database = {
           review_status: string
           reviewed_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           fighter_id: string
@@ -190,6 +196,7 @@ export type Database = {
           id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           conversation_id: string
@@ -227,6 +234,7 @@ export type Database = {
           severity: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           conversation_id: string
@@ -270,6 +278,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day?: string
@@ -297,6 +306,7 @@ export type Database = {
           phase: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -323,6 +333,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           badge?: string
           created_at?: string
@@ -347,6 +358,7 @@ export type Database = {
           minutes: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day?: string
@@ -371,6 +383,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           done?: boolean
@@ -446,7 +459,7 @@ export type Database = {
         }[]
       }
       my_batch: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           batch_name: string
           institute_name: string
